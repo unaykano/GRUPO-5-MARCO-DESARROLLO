@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoPago Minimarket</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f4f7f6; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .contenedor-principal { width: 100%; max-width: 800px; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
+        header h1 { font-size: 2.2rem; margin-bottom: 5px; }
+        header p { color: #666; margin-bottom: 25px; }
+        .seccion-busqueda input { width: 100%; max-width: 400px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; text-align: center; margin-bottom: 25px; }
+        .categorias { display: flex; justify-content: center; gap: 10px; margin-bottom: 35px; flex-wrap: wrap; }
+        .categorias button { padding: 8px 16px; border: 1px solid #ccc; background: #f9f9f9; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+        .categorias button.activo { background: #333; color: white; border-color: #333; }
+        .cuadricula-productos { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .tarjeta-producto { border: 1px solid #ccc; padding: 20px; width: 160px; border-radius: 8px; background: #fff; display: flex; flex-direction: column; align-items: center; }
+        .precio { font-size: 1.1rem; font-weight: bold; color: #333; margin: 10px 0 15px; }
+        .btn-agregar { width: 100%; padding: 8px; background: #f0f0f0; border: 1px solid #999; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="contenedor-principal">
+        <header>
+            <h1>🛒 AutoPago</h1>
+            <p>Minimarket - Escanea y paga rápido</p>
+        </header>
+
+        <div class="seccion-busqueda"><input type="text" id="buscador" placeholder="🔍 Buscar producto..."></div>
+
+        <div class="categorias" id="botones-categoria">
+            <button class="activo">Todos</button><button>Bebidas</button><button>Lácteos</button><button>Snacks</button><button>Limpieza</button>
+        </div>
+
+        <!-- Contenedor vacío: JS inyectará los productos aquí -->
+        <div class="cuadricula-productos" id="lista-productos"></div>
+    </div>
+    
+    <script>
+        // 1. Base de datos simulada (Arreglo de productos)
+        const productos = [
+            { nombre: 'Gaseosa', precio: 'S/ 4.50', categoria: 'bebidas' },
+            { nombre: 'Leche', precio: 'S/ 5.50', categoria: 'lácteos' },
+            { nombre: 'Pan', precio: 'S/ 3.00', categoria: 'snacks' },
+            { nombre: 'Galletas', precio: 'S/ 2.00', categoria: 'snacks' },
+            { nombre: 'Agua', precio: 'S/ 2.50', categoria: 'bebidas' },
+            { nombre: 'Fideos', precio: 'S/ 3.50', categoria: 'snacks' }
+        ];
+
+        const contenedor = document.getElementById('lista-productos');
+        const buscador = document.getElementById('buscador');
+        const botones = document.querySelectorAll('#botones-categoria button');
+        let catActual = 'Todos';
+
+        // 2. Función maestra que dibuja y filtra los productos
+        function renderizarProductos() {
+            contenedor.innerHTML = ''; // Limpia el contenedor
+            const textoBusqueda = buscador.value.toLowerCase();
+            
+            // Filtra por texto y por categoría seleccionada
+            const filtrados = productos.filter(p => 
+                p.nombre.toLowerCase().includes(textoBusqueda) && 
+                (catActual === 'Todos' || p.categoria === catActual.toLowerCase())
+            );
+
+            // Crea las tarjetas HTML dinámicamente
+            filtrados.forEach(p => {
+                contenedor.innerHTML += `
+                    <div class="tarjeta-producto">
+                        <h3>${p.nombre}</h3>
+                        <p class="precio">${p.precio}</p>
+                        <button class="btn-agregar" onclick="alert('✅ Agregaste ${p.nombre} al carrito.')">Agregar</button>
+                    </div>`;
+            });
+        }
+
+        // 3. Eventos de búsqueda y clic
+        buscador.addEventListener('input', renderizarProductos);
+        
+        botones.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelector('.activo').classList.remove('activo');
+                e.target.classList.add('activo');
+                catActual = e.target.textContent;
+                renderizarProductos();
+            });
+        });
+
+        // 4. Ejecutar al iniciar la página
+        renderizarProductos();
+    </script>
+</body>
+</html>
